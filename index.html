@@ -3,237 +3,193 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ff">
-  <title>井字俱樂部 · Tic Tac Toe</title>
+  <meta name="theme-color" content="#f5f4ef">
+  <title>井字棋 — 三子連線</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:wght@400;500;600;700;800;900&display=swap');
     :root {
       color-scheme: light;
-      --paper: #f7f5ff;
-      --ink: #23233b;
-      --muted: #9291a8;
-      --purple: #7665eb;
-      --purple-dark: #5949c9;
-      --purple-pale: #eeebff;
-      --orange: #ff9868;
-      --orange-pale: #fff0e9;
-      --line: #eceaf5;
-      --white: #fff;
-      --shadow: 0 20px 60px rgba(48, 39, 105, .10);
+      --paper: #f5f4ef;
+      --ink: #20251f;
+      --muted: #85887e;
+      --line: #e8e7df;
+      --green: #537b5d;
+      --green-soft: #e6eee5;
+      --orange: #d88959;
+      --card: #fffefa;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
+      min-width: 320px;
       min-height: 100vh;
+      margin: 0;
       display: grid;
       place-items: center;
-      padding: 28px 18px;
+      padding: 32px 18px;
       color: var(--ink);
-      background:
-        radial-gradient(ellipse at 10% 8%, rgba(214, 206, 255, .50), transparent 32%),
-        radial-gradient(ellipse at 95% 88%, rgba(255, 219, 202, .48), transparent 30%),
-        var(--paper);
-      font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+      background-color: var(--paper);
+      background-image: radial-gradient(#dcdcd2 0.7px, transparent 0.7px);
+      background-size: 18px 18px;
     }
     button { font: inherit; }
-    .app { width: min(100%, 440px); }
-    .brand { display: flex; align-items: center; gap: 11px; margin-bottom: 20px; }
-    .brand-mark {
-      width: 42px; height: 42px; display: grid; place-items: center;
-      border-radius: 14px; color: white; background: var(--purple);
-      box-shadow: 0 7px 18px rgba(118,101,235,.28); font-size: 23px; font-weight: 900;
-    }
-    .brand-name { font-size: 16px; font-weight: 900; letter-spacing: .01em; }
-    .brand-tag { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
-    .card { padding: 27px; border: 1px solid rgba(255,255,255,.86); border-radius: 27px; background: rgba(255,255,255,.88); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
-    .eyebrow { margin: 0 0 6px; color: var(--purple); font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; }
-    h1 { margin: 0; font-size: clamp(27px, 7vw, 34px); font-weight: 900; letter-spacing: -.045em; line-height: 1.15; }
-    .subtitle { margin: 8px 0 23px; color: var(--muted); font-size: 13px; font-weight: 600; }
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px; margin-bottom: 20px; border-radius: 14px; background: #f5f4fa; }
-    .mode-btn { min-height: 39px; border: 0; border-radius: 10px; color: #8a899e; background: transparent; cursor: pointer; font-size: 12px; font-weight: 800; transition: .2s ease; }
-    .mode-btn.active { color: var(--ink); background: white; box-shadow: 0 2px 8px rgba(40,35,80,.09); }
-    .scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .score { display: flex; align-items: center; justify-content: space-between; min-height: 66px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 15px; background: #fff; transition: .2s; }
-    .score.active { border-color: #d5d0ff; background: #faf9ff; box-shadow: inset 0 0 0 1px #e9e6ff; }
-    .player-label { display: flex; align-items: center; gap: 9px; }
-    .player-symbol { font-size: 21px; font-weight: 900; }
-    .player-symbol.x { color: var(--purple); }
-    .player-symbol.o { color: var(--orange); }
-    .player-name { font-size: 12px; font-weight: 800; }
-    .player-sub { margin-top: 1px; color: var(--muted); font-size: 10px; font-weight: 700; }
-    .score-num { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; }
-    .status { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 25px; margin: 0 0 12px; color: #6e6c84; font-size: 12px; font-weight: 800; }
-    .status .turn { font-size: 15px; font-weight: 900; }
-    .status .turn.x { color: var(--purple); }
-    .status .turn.o { color: var(--orange); }
-    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .cell {
-      aspect-ratio: 1; display: grid; place-items: center; padding: 0;
-      border: 1px solid #f0eef7; border-radius: 19px; background: #faf9fd;
-      color: var(--ink); cursor: pointer; font-size: clamp(45px, 14vw, 64px); font-weight: 900;
-      line-height: 1; transition: transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .cell:not(:disabled):hover { transform: translateY(-2px); border-color: #d9d4ff; background: #f6f4ff; box-shadow: 0 6px 14px rgba(68,55,145,.08); }
-    .cell:focus-visible, button:focus-visible { outline: 3px solid rgba(118,101,235,.38); outline-offset: 3px; }
+    .game { width: min(100%, 438px); }
+    .topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 750; letter-spacing: .08em; }
+    .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; color: var(--green); background: var(--green-soft); font-size: 16px; }
+    .round-tag { color: var(--muted); font-size: 12px; }
+    .panel { padding: 30px; border: 1px solid rgba(32,37,31,.06); border-radius: 24px; background: var(--card); box-shadow: 0 18px 55px rgba(49,52,40,.08), 0 2px 8px rgba(49,52,40,.035); }
+    .intro { text-align: center; }
+    .eyebrow { margin: 0 0 8px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .18em; }
+    h1 { margin: 0; font-size: clamp(28px, 8vw, 36px); line-height: 1.2; letter-spacing: -.055em; }
+    .subtitle { margin: 9px 0 23px; color: var(--muted); font-size: 13px; }
+    .scores { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; margin-bottom: 24px; }
+    .score { padding: 12px 7px 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .score-label { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+    .score-symbol { font-size: 13px; font-weight: 800; }
+    .score-symbol.x { color: var(--green); }
+    .score-symbol.o { color: var(--orange); }
+    .score-number { display: block; margin-top: 4px; font-size: 22px; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; }
+    .status { min-height: 27px; margin: 0 0 14px; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 14px; font-weight: 680; }
+    .turn-chip { display: inline-grid; place-items: center; width: 23px; height: 23px; border-radius: 8px; color: var(--green); background: var(--green-soft); font-size: 14px; font-weight: 850; }
+    .turn-chip.o { color: #b86e42; background: #f7e9df; }
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px; border-radius: 20px; background: #f0efe9; }
+    .cell { aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 1px solid rgba(32,37,31,.035); border-radius: 14px; background: var(--card); color: var(--green); cursor: pointer; transition: transform .14s ease, background .14s ease, box-shadow .14s ease; }
+    .cell:hover:enabled { transform: translateY(-2px); background: #fff; box-shadow: 0 5px 14px rgba(32,37,31,.07); }
+    .cell:focus-visible, .restart:focus-visible, .reset-scores:focus-visible { outline: 3px solid #94b89b; outline-offset: 3px; }
     .cell:disabled { cursor: default; }
-    .cell.x { color: var(--purple); }
-    .cell.o { color: var(--orange); }
-    .cell.win { border-color: #d7d1ff; background: var(--purple-pale); animation: pop .35s ease both; }
-    @keyframes pop { 50% { transform: scale(1.06); } }
-    .actions { display: grid; grid-template-columns: 1fr auto; gap: 9px; margin-top: 17px; }
-    .primary, .secondary { min-height: 46px; padding: 0 16px; border-radius: 13px; cursor: pointer; font-size: 12px; font-weight: 900; transition: .18s ease; }
-    .primary { border: 0; color: white; background: var(--purple); box-shadow: 0 6px 14px rgba(118,101,235,.23); }
-    .primary:hover { transform: translateY(-1px); background: var(--purple-dark); box-shadow: 0 8px 18px rgba(118,101,235,.30); }
-    .secondary { border: 1px solid var(--line); color: #77758c; background: white; }
-    .secondary:hover { border-color: #dcd8ef; background: #faf9fd; }
-    .hint { margin: 17px 0 0; color: #aaa9b8; text-align: center; font-size: 10px; font-weight: 700; }
-    .hint span { color: var(--purple); }
-    @media (max-width: 390px) { .card { padding: 21px; border-radius: 23px; } .board { gap: 8px; } .cell { border-radius: 16px; } }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    .mark { width: 40%; height: 40%; overflow: visible; }
+    .mark line, .mark circle { fill: none; stroke: currentColor; stroke-width: 8; stroke-linecap: round; }
+    .cell[data-value="O"] { color: var(--orange); }
+    .cell.winner { background: var(--green-soft); }
+    .cell.winner[data-value="O"] { background: #f7e9df; }
+    .cell.winner .mark { transform: scale(1.08); }
+    .actions { margin-top: 19px; }
+    .restart { width: 100%; min-height: 48px; border: 0; border-radius: 14px; color: #fff; background: var(--green); cursor: pointer; font-size: 13px; font-weight: 720; transition: background .15s ease, transform .15s ease; }
+    .restart:hover { transform: translateY(-1px); background: #42694c; }
+    .reset-scores { display: block; margin: 13px auto 0; padding: 4px 8px; border: 0; color: var(--muted); background: transparent; cursor: pointer; font-size: 11px; }
+    .reset-scores:hover { color: var(--ink); }
+    .hint { margin: 20px 0 0; color: #999b92; text-align: center; font-size: 11px; }
+    @media (max-width: 420px) { .panel { padding: 23px 19px; border-radius: 21px; } .board { gap: 8px; padding: 8px; } .cell { border-radius: 12px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
-  <main class="app">
-    <header class="brand">
-      <div class="brand-mark" aria-hidden="true">✳</div>
-      <div><div class="brand-name">井字俱樂部</div><div class="brand-tag">Tic tac toe club</div></div>
+  <main class="game">
+    <header class="topline">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>小小遊戲室</span></div>
+      <span class="round-tag">雙人對戰 · 第 <span id="round">1</span> 局</span>
     </header>
-    <section class="card" aria-label="井字遊戲">
-      <p class="eyebrow">A little brain break</p>
-      <h1>來一場井字對決</h1>
-      <p class="subtitle">三個連成一線，就贏了。準備好了嗎？</p>
-      <div class="mode-switch" role="group" aria-label="選擇遊戲模式">
-        <button class="mode-btn active" id="two-player" type="button" aria-pressed="true">雙人對戰</button>
-        <button class="mode-btn" id="vs-computer" type="button" aria-pressed="false">挑戰電腦</button>
+
+    <section class="panel" aria-label="井字棋遊戲">
+      <div class="intro">
+        <p class="eyebrow">TIC · TAC · TOE</p>
+        <h1>井字棋</h1>
+        <p class="subtitle">三個連成一線，就贏了。</p>
       </div>
-      <div class="scoreboard" aria-label="目前比分">
-        <div class="score active" id="score-card-x"><div class="player-label"><span class="player-symbol x">×</span><div><div class="player-name" id="name-x">玩家 X</div><div class="player-sub">紫色玩家</div></div></div><span class="score-num" id="score-x">0</span></div>
-        <div class="score" id="score-card-o"><div class="player-label"><span class="player-symbol o">○</span><div><div class="player-name" id="name-o">玩家 O</div><div class="player-sub" id="sub-o">橘色玩家</div></div></div><span class="score-num" id="score-o">0</span></div>
+
+      <div class="scores" aria-label="目前比分">
+        <div class="score"><span class="score-label"><span class="score-symbol x">×</span> 玩家 X</span><strong class="score-number" id="scoreX">0</strong></div>
+        <div class="score"><span class="score-label">平手</span><strong class="score-number" id="scoreDraw">0</strong></div>
+        <div class="score"><span class="score-label"><span class="score-symbol o">○</span> 玩家 O</span><strong class="score-number" id="scoreO">0</strong></div>
       </div>
-      <p class="status" id="status" aria-live="polite"><span class="turn x">X</span> 換你下</p>
-      <div class="board" id="board" role="grid" aria-label="井字遊戲棋盤"></div>
-      <div class="actions"><button class="primary" id="restart" type="button">再玩一局 <span aria-hidden="true">↻</span></button><button class="secondary" id="reset-score" type="button">重設比分</button></div>
-      <p class="hint">小提示：<span>先佔中心</span>，勝算更高！</p>
+
+      <p class="status" id="status" aria-live="polite"><span class="turn-chip">X</span><span>玩家 X 的回合</span></p>
+      <div class="board" id="board" role="group" aria-label="井字棋棋盤"></div>
+
+      <div class="actions">
+        <button class="restart" id="restart" type="button">重新開始這一局 <span aria-hidden="true">↻</span></button>
+        <button class="reset-scores" id="resetScores" type="button">清除比分</button>
+      </div>
+      <p class="hint">輪流點選格子 · X 先開始</p>
     </section>
   </main>
   <script>
-    const boardEl = document.querySelector('#board');
-    const statusEl = document.querySelector('#status');
-    const scores = { X: 0, O: 0 };
-    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    let cells = Array(9).fill('');
-    let turn = 'X';
-    let finished = false;
-    let versusComputer = false;
-    let locked = false;
-    let computerTimer = null;
+    (() => {
+      const boardEl = document.querySelector('#board');
+      const statusEl = document.querySelector('#status');
+      const roundEl = document.querySelector('#round');
+      const scores = { X: 0, O: 0, draw: 0 };
+      const winningLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      let cells = Array(9).fill('');
+      let current = 'X';
+      let finished = false;
+      let round = 1;
 
-    function renderBoard() {
-      boardEl.replaceChildren(...cells.map((value, index) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = `cell${value ? ` ${value.toLowerCase()}` : ''}`;
-        button.setAttribute('role', 'gridcell');
-        button.setAttribute('aria-label', `第 ${index + 1} 格${value ? `，${value}` : '，空格'}`);
-        button.textContent = value === 'X' ? '×' : value === 'O' ? '○' : '';
-        button.disabled = Boolean(value) || finished || locked;
-        button.addEventListener('click', () => play(index));
-        return button;
-      }));
-    }
-    function winnerOf(board) { return wins.find(line => line.every(index => board[index] && board[index] === board[line[0]])); }
-    function updateStatus(message) {
-      if (message) { statusEl.textContent = message; return; }
-      const label = versusComputer && turn === 'O' ? '電腦' : turn;
-      const symbol = document.createElement('span');
-      symbol.className = `turn ${turn.toLowerCase()}`;
-      symbol.textContent = label;
-      statusEl.replaceChildren(symbol, document.createTextNode(' 換你下'));
-    }
-    function updateScores() {
-      document.querySelector('#score-x').textContent = scores.X;
-      document.querySelector('#score-o').textContent = scores.O;
-      document.querySelector('#score-card-x').classList.toggle('active', !finished && turn === 'X');
-      document.querySelector('#score-card-o').classList.toggle('active', !finished && turn === 'O');
-    }
-    function finishRound() {
-      const line = winnerOf(cells);
-      if (line) {
-        finished = true;
-        scores[cells[line[0]]]++;
-        renderBoard();
-        line.forEach(index => boardEl.children[index].classList.add('win'));
-        updateScores();
-        const who = versusComputer && cells[line[0]] === 'O' ? '電腦' : `${cells[line[0]]} 玩家`;
-        updateStatus(`${who} 獲勝！太厲害了 🎉`);
-        return true;
+      function icon(mark) {
+        return mark === 'X'
+          ? '<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><line x1="23" y1="23" x2="77" y2="77"/><line x1="77" y1="23" x2="23" y2="77"/></svg>'
+          : '<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="31"/></svg>';
       }
-      if (cells.every(Boolean)) { finished = true; renderBoard(); updateStatus('平手！再來一局？'); updateScores(); return true; }
-      return false;
-    }
-    function play(index) {
-      if (cells[index] || finished || locked) return;
-      cells[index] = turn;
-      if (finishRound()) return;
-      turn = turn === 'X' ? 'O' : 'X';
-      updateStatus(); updateScores(); renderBoard();
-      if (versusComputer && turn === 'O') {
-        locked = true; renderBoard();
-        computerTimer = window.setTimeout(() => {
-          computerTimer = null;
-          const move = bestMove(cells);
-          if (move !== -1) cells[move] = 'O';
-          locked = false;
-          if (!finishRound()) { turn = 'X'; updateStatus(); updateScores(); renderBoard(); }
-        }, 380);
+
+      function render() {
+        boardEl.innerHTML = '';
+        cells.forEach((mark, i) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'cell';
+          button.dataset.index = i;
+          button.dataset.value = mark;
+          button.disabled = Boolean(mark) || finished;
+          button.setAttribute('aria-label', `第 ${Math.floor(i / 3) + 1} 行，第 ${(i % 3) + 1} 列${mark ? `，${mark}` : '，空格'}`);
+          if (mark) button.innerHTML = icon(mark);
+          boardEl.append(button);
+        });
       }
-    }
-    function minimax(board, isMax, depth) {
-      const line = winnerOf(board);
-      if (line) return board[line[0]] === 'O' ? 10 - depth : depth - 10;
-      const empty = board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
-      if (!empty.length) return 0;
-      let best = isMax ? -Infinity : Infinity;
-      for (const index of empty) {
-        board[index] = isMax ? 'O' : 'X';
-        const score = minimax(board, !isMax, depth + 1);
-        board[index] = '';
-        best = isMax ? Math.max(best, score) : Math.min(best, score);
+
+      function setStatus(message, mark = current) {
+        statusEl.innerHTML = `<span class="turn-chip ${mark === 'O' ? 'o' : ''}">${mark === 'X' ? 'X' : 'O'}</span><span>${message}</span>`;
       }
-      return best;
-    }
-    function bestMove(board) {
-      let bestScore = -Infinity, move = -1;
-      for (let i = 0; i < board.length; i++) if (!board[i]) {
-        board[i] = 'O';
-        const score = minimax(board, false, 0);
-        board[i] = '';
-        if (score > bestScore) { bestScore = score; move = i; }
+
+      function play(index) {
+        if (finished || cells[index]) return;
+        cells[index] = current;
+        const line = winningLines.find(([a,b,c]) => cells[a] && cells[a] === cells[b] && cells[a] === cells[c]);
+        if (line) {
+          finished = true;
+          scores[current]++;
+          document.querySelector(`#score${current}`).textContent = scores[current];
+          render();
+          line.forEach(i => boardEl.children[i].classList.add('winner'));
+          setStatus(`玩家 ${current} 獲勝！`, current);
+          return;
+        }
+        if (cells.every(Boolean)) {
+          finished = true;
+          scores.draw++;
+          document.querySelector('#scoreDraw').textContent = scores.draw;
+          render();
+          setStatus('平手！再來一局？', current);
+          return;
+        }
+        current = current === 'X' ? 'O' : 'X';
+        render();
+        setStatus(`玩家 ${current} 的回合`, current);
       }
-      return move;
-    }
-    function newRound() {
-      if (computerTimer !== null) window.clearTimeout(computerTimer);
-      computerTimer = null;
-      cells = Array(9).fill(''); turn = 'X'; finished = false; locked = false;
-      updateStatus(); updateScores(); renderBoard();
-    }
-    function setMode(computer) {
-      versusComputer = computer;
-      document.querySelector('#two-player').classList.toggle('active', !computer);
-      document.querySelector('#vs-computer').classList.toggle('active', computer);
-      document.querySelector('#two-player').setAttribute('aria-pressed', String(!computer));
-      document.querySelector('#vs-computer').setAttribute('aria-pressed', String(computer));
-      document.querySelector('#name-o').textContent = computer ? '電腦' : '玩家 O';
-      document.querySelector('#sub-o').textContent = computer ? '橘色對手' : '橘色玩家';
-      scores.X = 0; scores.O = 0; newRound();
-    }
-    document.querySelector('#two-player').addEventListener('click', () => setMode(false));
-    document.querySelector('#vs-computer').addEventListener('click', () => setMode(true));
-    document.querySelector('#restart').addEventListener('click', newRound);
-    document.querySelector('#reset-score').addEventListener('click', () => { scores.X = 0; scores.O = 0; newRound(); });
-    newRound();
+
+      function restart() {
+        cells = Array(9).fill('');
+        current = 'X';
+        finished = false;
+        round++;
+        roundEl.textContent = round;
+        render();
+        setStatus('玩家 X 的回合', 'X');
+        boardEl.children[0].focus();
+      }
+
+      boardEl.addEventListener('click', event => {
+        const cell = event.target.closest('.cell');
+        if (cell) play(Number(cell.dataset.index));
+      });
+      document.querySelector('#restart').addEventListener('click', restart);
+      document.querySelector('#resetScores').addEventListener('click', () => {
+        scores.X = scores.O = scores.draw = 0;
+        document.querySelector('#scoreX').textContent = '0';
+        document.querySelector('#scoreO').textContent = '0';
+        document.querySelector('#scoreDraw').textContent = '0';
+      });
+      render();
+    })();
   </script>
 </body>
 </html>
